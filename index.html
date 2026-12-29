@@ -233,6 +233,7 @@ h2{font-size:13px;letter-spacing:.06em;color:var(--muted);font-weight:500;margin
 .amtview .expr{font-family:var(--numf);font-weight:600;font-size:15px;color:var(--muted);min-height:1.4em;width:100%;display:flex;justify-content:flex-end;white-space:nowrap;overflow:hidden;-webkit-mask-image:linear-gradient(to right,transparent,#000 28px);mask-image:linear-gradient(to right,transparent,#000 28px)}.amtview .expr>span{flex:none}
 .amtview .total{font-family:var(--numf);font-weight:800;font-size:36px;line-height:1;color:var(--tint);letter-spacing:-.01em}
 .amtview .total.zero{color:var(--line)}
+.amtview .total.err{color:var(--danger);font-size:24px;line-height:1.2;display:flex;flex-direction:column;align-items:flex-end}.amtview .total.err::after{display:none}.amtview .total.err .why{font-size:12px;font-weight:600;margin:2px 0 0;color:var(--muted)}
 .amtview{border:2px solid var(--tint);cursor:text;transition:transform .12s,box-shadow .2s;box-shadow:0 0 0 4px color-mix(in srgb,var(--tint) 14%,transparent);-webkit-tap-highlight-color:transparent}
 .amtview.tap{animation:amtTap .28s ease-out}
 .sheet.typing .amtview{border-color:var(--line);box-shadow:none;cursor:pointer}
@@ -679,6 +680,11 @@ function keyInput(expr, k){
   return expr + k;
 }
 const exprValue = expr => { const v = evalExpr(expr.replace(/[+−×÷]$/, "").replace(/\.$/, "")); return v > 999999999 ? NaN : v; };
+const exprProblem = expr => {   // 計算結果が表示できないとき、その理由（"big" = 上限超え / "err" = 計算できない）
+  const c = expr.replace(/[+−×÷]$/, "").replace(/\.$/, ""); if(!c) return "";
+  const v = evalExpr(c); if(Number.isNaN(v)) return "err";
+  return v > 999999999 ? "big" : "";
+};
 const exprPretty = expr => expr.replace(/\d+(\.\d*)?/g, d => { const [i, f] = d.split("."); return (+i).toLocaleString("ja-JP") + (f === undefined ? "" : "." + f); }).replace(/([+−×÷])/g, " $1 ");
 
 /* ================= アイコン ================= */
@@ -1044,6 +1050,8 @@ function bindKeypad(sheet, st, onChange){
 function amountView(expr){
   const v = exprValue(expr);
   const showExpr = /[+−×÷.]/.test(expr) ? exprPretty(expr) + (isOp(expr.slice(-1)) ? "" : " =") : "";
+  const bad = exprProblem(expr);
+  if(bad) return `<div class="expr"><span>${esc(showExpr)}</span></div><div class="total err" role="alert">${bad === "big" ? "金額が大きすぎます" : "計算できません"}<small class="why">${bad === "big" ? "上限は ¥999,999,999 です" : "式を確認してください"}</small></div>`;
   return `<div class="expr"><span>${esc(showExpr)}</span></div><div class="total ${v > 0 ? "" : "zero"}"><small>¥</small>${v > 0 ? comma(v) : "0"}</div>`;
 }
 function suggestions(){
@@ -1114,7 +1122,7 @@ function entrySheet(e, forceType){
           : `<small>金額を入れると、内容が出ます</small>`;
         $("#sharesum", sheet).classList.toggle("empty", !(v > 0));
       }
-      save.innerHTML = v > 0 ? `${esc(name(st.payer))}の${verb}　<span class="num">${yen(v)}</span>` : "金額を入力";
+      save.innerHTML = v > 0 ? `${esc(name(st.payer))}の${verb}　<span class="num">${yen(v)}</span>` : (exprProblem(st.expr) ? "金額を直してください" : "金額を入力");
     };
     bindKeypad(sheet, st, update); update();
     sheet.addEventListener("click", ev => {
@@ -1181,7 +1189,7 @@ function settleSheet(s){
       $("#amtview", sheet).innerHTML = amountView(st.expr);
       const v = exprValue(st.expr);
       save.disabled = !(v > 0);
-      save.innerHTML = v > 0 ? `${esc(name(st.from))} → ${esc(name(other(st.from)))}　<span class="num">${yen(v)}</span>` : "金額を入力";
+      save.innerHTML = v > 0 ? `${esc(name(st.from))} → ${esc(name(other(st.from)))}　<span class="num">${yen(v)}</span>` : (exprProblem(st.expr) ? "金額を直してください" : "金額を入力");
     };
     bindKeypad(sheet, st, update); update();
     sheet.addEventListener("click", ev => { const p = ev.target.closest("#sfrom button"); if(p){ st.from = p.dataset.v; [...p.parentNode.children].forEach(x => x.setAttribute("aria-pressed", x === p)); update(); } });
