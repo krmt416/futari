@@ -289,7 +289,8 @@ h2{font-size:13px;letter-spacing:.06em;color:var(--muted);font-weight:500;margin
 .datechip{position:relative;background:var(--surface);border-radius:12px;padding:8px 12px;font-weight:700;font-size:14px;white-space:nowrap}
 .datechip input{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px}
 .keys{margin-top:auto;display:flex;flex-direction:column;gap:7px;padding-top:8px;position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom,0px));padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));margin-bottom:calc(-16px - env(safe-area-inset-bottom,0px));background:var(--tintBg);transition:background-color .35s ease}
-.keypad{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.keypad{display:grid;grid-template-columns:repeat(20,1fr);gap:7px}
+.keypad .key{grid-column:span 5}.keypad .key.s4{grid-column:span 4}.keypad .key.s3{grid-column:span 3}
 .key .opi{width:22px;height:22px;display:block}
 .key{height:clamp(38px,calc(42px + (100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 759px)*.1),54px);border:0;border-radius:14px;background:var(--surface);font:700 24px var(--numf);display:grid;place-items:center}
 .key.op{background:var(--tintSoft);color:var(--tint);font-size:26px}
@@ -668,15 +669,17 @@ function keyInput(expr, k){
   const lastNum = expr.split(/[+−×÷]/).pop();
   if(k === "C") return "";
   if(k === "⌫") return expr.slice(0, -1);
-  if(isOp(k)){ if(!expr) return expr; return isOp(last) ? expr.slice(0,-1) + k : expr + k; }
+  if(isOp(k)){ if(!expr) return expr; if(last === ".") return expr.slice(0,-1) + k; return isOp(last) ? expr.slice(0,-1) + k : expr + k; }
   if(expr.length >= 22) return expr;
+  if(k === "."){ if(lastNum.includes(".")) return expr; return expr + (lastNum ? "." : "0."); }   // 小数点（税抜→税込の計算など用）
+  if(lastNum.includes(".")){ if(lastNum.split(".")[1].length >= 4) return expr; return expr + k; }
   if(k === "00"){ if(!lastNum || lastNum === "0") return expr; return expr + "00"; }
   if(lastNum === "0") return expr.slice(0,-1) + k;
   if(lastNum.length >= 8) return expr;
   return expr + k;
 }
-const exprValue = expr => { const v = evalExpr(isOp(expr.slice(-1)) ? expr.slice(0,-1) : expr); return v > 999999999 ? NaN : v; };
-const exprPretty = expr => expr.replace(/\d+/g, d => (+d).toLocaleString("ja-JP")).replace(/([+−×÷])/g, " $1 ");
+const exprValue = expr => { const v = evalExpr(expr.replace(/[+−×÷]$/, "").replace(/\.$/, "")); return v > 999999999 ? NaN : v; };
+const exprPretty = expr => expr.replace(/\d+(\.\d*)?/g, d => { const [i, f] = d.split("."); return (+i).toLocaleString("ja-JP") + (f === undefined ? "" : "." + f); }).replace(/([+−×÷])/g, " $1 ");
 
 /* ================= アイコン ================= */
 const I = {
@@ -1019,7 +1022,7 @@ function keypadHTML(label, pre = ""){
       ${k("7")}${k("8")}${k("9")}${k("÷","op","割る")}
       ${k("4")}${k("5")}${k("6")}${k("×","op","かける")}
       ${k("1")}${k("2")}${k("3")}${k("−","op","引く")}
-      ${k("⌫","fn","1文字消す（長押しで全部消す）")}${k("0")}${k("00")}${k("+","op","足す")}
+      ${k("⌫","fn s3","1文字消す（長押しで全部消す）")}${k("0","s4")}${k("00","s4")}${k(".","s4","小数点")}${k("+","op","足す")}
     </div>
     <button type="button" class="submit press" id="save">${label}</button></div>`;
 }
@@ -1032,7 +1035,7 @@ function bindKeypad(sheet, st, onChange){
   sheet.addEventListener("contextmenu", ev => { if(ev.target.closest("[data-key]")) ev.preventDefault(); });
   sheet.addEventListener("keydown", ev => {
     if(ev.target.tagName === "INPUT") return;
-    const map = { "+":"+", "-":"−", "*":"×", "x":"×", "/":"÷", "Backspace":"⌫", "Delete":"C", "Escape":null };
+    const map = { "+":"+", "-":"−", "*":"×", "x":"×", "/":"÷", "Backspace":"⌫", "Delete":"C", "Escape":null, ".":"." };
     if(/^[0-9]$/.test(ev.key)) { press(ev.key); ev.preventDefault(); }
     else if(ev.key in map && map[ev.key]) { press(map[ev.key]); ev.preventDefault(); }
     else if(ev.key === "Enter" && !ev.target.closest("button")){ const s = $("#save", sheet); if(!s.disabled) s.click(); ev.preventDefault(); }
@@ -1040,7 +1043,7 @@ function bindKeypad(sheet, st, onChange){
 }
 function amountView(expr){
   const v = exprValue(expr);
-  const showExpr = /[+−×÷]/.test(expr) ? exprPretty(expr) + (isOp(expr.slice(-1)) ? "" : " =") : "";
+  const showExpr = /[+−×÷.]/.test(expr) ? exprPretty(expr) + (isOp(expr.slice(-1)) ? "" : " =") : "";
   return `<div class="expr">${esc(showExpr)}</div><div class="total ${v > 0 ? "" : "zero"}"><small>¥</small>${v > 0 ? comma(v) : "0"}</div>`;
 }
 function suggestions(){
