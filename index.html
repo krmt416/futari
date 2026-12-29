@@ -230,7 +230,7 @@ h2{font-size:13px;letter-spacing:.06em;color:var(--muted);font-weight:500;margin
 .seg.who2 button[aria-pressed="true"] .ini{background:var(--onTint);color:var(--fg)}
 .seg.sm button{padding:8px 6px;font-size:13px}
 .amtview{background:var(--surface);border-radius:18px;padding:6px 16px 8px;display:flex;flex-direction:column;align-items:flex-end;gap:0;min-height:clamp(54px,calc(60px + (100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 759px)*.1),76px);justify-content:flex-end}
-.amtview .expr{font-family:var(--numf);font-weight:600;font-size:15px;color:var(--muted);min-height:1.4em;text-align:right;overflow-wrap:anywhere}
+.amtview .expr{font-family:var(--numf);font-weight:600;font-size:15px;color:var(--muted);min-height:1.4em;width:100%;display:flex;justify-content:flex-end;white-space:nowrap;overflow:hidden;-webkit-mask-image:linear-gradient(to right,transparent,#000 28px);mask-image:linear-gradient(to right,transparent,#000 28px)}.amtview .expr>span{flex:none}
 .amtview .total{font-family:var(--numf);font-weight:800;font-size:36px;line-height:1;color:var(--tint);letter-spacing:-.01em}
 .amtview .total.zero{color:var(--line)}
 .amtview{border:2px solid var(--tint);cursor:text;transition:transform .12s,box-shadow .2s;box-shadow:0 0 0 4px color-mix(in srgb,var(--tint) 14%,transparent);-webkit-tap-highlight-color:transparent}
@@ -628,21 +628,21 @@ function catStats(list){
 /* ================= 件名からカテゴリを推測 ================= */
 // 件名から、カテゴリを推測するルール（上から順に判定）
 const CATRULES = [
-  ["utility", /水道|電気・ガス|電気代|電気料金|でんき|ガス代|楽天ガス|光熱/],
-  ["telecom", /通信費|携帯|スマホ代|Wi-?Fi|wifi|ネット代|ギガ/i],
-  ["home",    /家賃|管理費|駐輪|引越|引っ越し|家具|火災保険|敷金|礼金/],
-  ["medical", /コンタクト|病院|クリニック|薬局|処方|歯科|歯医者|眼科|皮膚科|診察|整骨|整体/],
-  ["beauty",  /美容|ヘア|カット|ネイル|エステ|コスメ|化粧|スキンケア|まつげ|脱毛/],
-  ["clothes", /しまむら|ユニクロ|\bGU\b|ZARA|服|パーカー|靴下|靴|ジャケット|コート|ワンピ/i],
+  ["utility", /水道|電気・ガス|電気代|電気料金|でんき|ガス代|楽天ガス|光熱|東京ガス|東京電力|東電|水道局|ガス料金/],
+  ["telecom", /通信費|携帯|スマホ代|Wi-?Fi|wifi|ネット代|ギガ|ドコモ|ソフトバンク|楽天モバイル|ahamo|povo|LINEMO|UQモバイル|auひかり|IIJ|ビッグローブ|NHK/i],
+  ["home",    /家賃|管理費|駐輪|引越|引っ越し|家具|火災保険|敷金|礼金|更新料|保証料|修繕|ハウスクリーニング|カーテン|カーペット|インテリア/],
+  ["medical", /コンタクト|病院|クリニック|薬局|処方|歯科|歯医者|眼科|皮膚科|診察|整骨|整体|整形外科|内科|耳鼻科|小児科|調剤|マスク|目薬|ワクチン/],
+  ["beauty",  /美容|ヘア|カット|ネイル|エステ|コスメ|化粧|スキンケア|まつげ|脱毛|美容院|美容室|パーマ|マツエク|ヘッドスパ|リップ|ファンデ|香水/],
+  ["clothes", /しまむら|ユニクロ|\bGU\b|ZARA|服|パーカー|靴下|靴|ジャケット|コート|ワンピ|ワークマン|H&M|アディダス|ナイキ|ユナイテッドアローズ|ビームス|ABCマート|Tシャツ|デニム|アウター/i],
   ["travel",  /ホテル|旅館|宿泊|飛行機|航空|ツアー|旅行|両替|パスポート|ESTA|ビザ|空港|ラスベガス|ロサンゼルス|ヨーロッパ|ハワイ|沖縄旅|船代|福岡/i],
   ["gift",    /お土産|ギフト|プレゼント|お花|^花$|誕生日|ご祝儀|祝い/],
-  ["leisure", /銭湯|温泉|映画|カラオケ|ポップコーン|プリクラ|ガチャ|一番くじ|ダーツ|シーシャ|サウナ|岩盤浴|スノボ|スキー|ライブ|ミスチ|コナン|ボウリング|ゲーセン|チケット|Abema|Netflix|ディズニー|ゲーム|^本$|漫画|バイオハザード|サイレントヒル|コントローラー|Switch|Spotify|スクイーズ|まねきねこ|カラオケ館/i],
-  ["transport", /タクシー|電車|Suica|スイカ|PASMO|パスモ|新幹線|高速|ガソリン|駐車場|タイムズ|カーシェア|レンタカー|成田エクスプレス|ETC|首都高/i],
-  ["cafe",    /スタバ|スターバックス|ドトール|タリーズ|サンマルク|カフェ|珈琲|コーヒー|ラテ|タピオカ|ゴンチャ|ミスド|ミスタードーナツ|クレープ|ハーブス|アンジェリーナ|カーム|^31$|サーティワン|^ティー|ミルクティー|喫茶|ケーキ|ビアードパパ|スイーツ|パフェ|ドーナツ/],
-  ["daily",   /ダイソー|キャンドゥ|セリア|スリーコインズ|無印|ニトリ|IKEA|ドンキ|ボディソープ|トイレットペーパー|キッチンペーパー|タオル|入浴剤|洗剤|シャンプー|ティッシュ|Amazon|ウエルシア|ウェルシア|マツキヨ|ツルハ|ぱぱす|スギ薬局|ヨドバシ|ビック|トモズ|ゴキジェット|ポットクリン|虫除け|ミキサー|粗大ゴミ|電池|ゴミ袋/i],
+  ["leisure", /銭湯|温泉|映画|カラオケ|ポップコーン|プリクラ|ガチャ|一番くじ|ダーツ|シーシャ|サウナ|岩盤浴|スノボ|スキー|ライブ|ミスチ|コナン|ボウリング|ゲーセン|チケット|Abema|Netflix|ディズニー|ゲーム|^本$|漫画|バイオハザード|サイレントヒル|コントローラー|Switch|Spotify|スクイーズ|まねきねこ|カラオケ館|シネマ|動画配信|YouTube|Amazonプライム|Hulu|U-NEXT|サブスク|課金|ボードゲーム|舞台|美術館|水族館|動物園/i],
+  ["transport", /タクシー|電車|Suica|スイカ|PASMO|パスモ|新幹線|高速|ガソリン|駐車場|タイムズ|カーシェア|レンタカー|成田エクスプレス|ETC|首都高|JR|メトロ|地下鉄|フェリー|定期券|高速バス|空港バス/i],
+  ["cafe",    /スタバ|スターバックス|ドトール|タリーズ|サンマルク|カフェ|珈琲|コーヒー|ラテ|タピオカ|ゴンチャ|ミスド|ミスタードーナツ|クレープ|ハーブス|アンジェリーナ|カーム|^31$|サーティワン|^ティー|ミルクティー|喫茶|ケーキ|ビアードパパ|スイーツ|パフェ|ドーナツ|コメダ|ルノアール|エクセルシオール|ブルーボトル|上島珈琲|猿田彦|ジェラート|かき氷|パンケーキ|フルーツパーラー/],
+  ["daily",   /ダイソー|キャンドゥ|セリア|スリーコインズ|無印|ニトリ|IKEA|ドンキ|ボディソープ|トイレットペーパー|キッチンペーパー|タオル|入浴剤|洗剤|シャンプー|ティッシュ|Amazon|ウエルシア|ウェルシア|マツキヨ|ツルハ|ぱぱす|スギ薬局|ヨドバシ|ビック|トモズ|ゴキジェット|ポットクリン|虫除け|ミキサー|粗大ゴミ|電池|ゴミ袋|コスモス|ココカラファイン|サンドラッグ|カインズ|コーナン|ホームセンター|ロフト|ハンズ|ケーズデンキ|エディオン|ノジマ|ヤマダ電機|フランフラン|Francfranc/i],
   ["eat",     /焼肉|焼き肉|焼き鳥|焼鳥|バーガー|ランチ|ディナー|居酒屋|飲み会|ステーキ/],
-  ["grocery", /まいばす|マイバス|東急ストア|いなげや|コストコ|業務スーパー|スーパー|ロケットナウ|ファミマ|ファミリーマート|セブン|ローソン|コンビニ|NewDays|ニューデイズ|カルディ|成城石井|^OK$|OKストア|オーケー|ライフ|きゅうり|チーズ|^パン$|^水$|お茶|爽健美茶|コーラ|ポテチ|ビール|レッドブル|ジャスミン茶|アイス|野菜|果物|肉|卵|牛乳|豆腐|お菓子|グミ|じゃがりこ|綾鷹|炭酸水|コーン茶|^のり$|お米|めんつゆ|ジュース|飲み物|おにぎり/i],
-  ["eat",     /マック|マクドナルド|モス|バーガー|ケンタッキー|チキン|CoCo壱|カレー|日高屋|大戸屋|松屋|すき家|吉野家|牛丼|うどん|そば|ラーメン|つけ麺|油そば|蒙古|味仙|麻辣|火鍋|中華|餃子|居酒屋|トリキ|磯丸|赤から|水炊き|焼肉|焼き鳥|焼鳥|寿司|スシロー|サイゼ|ガスト|五右衛門|パスタ|ピザ|ドミノ|とんかつ|ステーキ|オムライス|沖縄料理|ランチ|ディナー|朝食|ご飯|飲み会|ビストロ|食堂|レストラン|銀だこ|くず餅|ウーバーイーツ|menu|出前館|デリバリー|^ばん$|ふたご|春日亭|一風堂|ウェンディーズ|屋台|お昼|蟹|喫茶店ランチ|まるきん|みんみん|しんぱち/i]
+  ["grocery", /まいばす|マイバス|東急ストア|いなげや|コストコ|業務スーパー|スーパー|ロケットナウ|ファミマ|ファミリーマート|セブン|ローソン|コンビニ|NewDays|ニューデイズ|カルディ|成城石井|^OK$|OKストア|オーケー|ライフ|きゅうり|チーズ|^パン$|^水$|お茶|爽健美茶|コーラ|ポテチ|ビール|レッドブル|ジャスミン茶|アイス|野菜|果物|肉|卵|牛乳|豆腐|お菓子|グミ|じゃがりこ|綾鷹|炭酸水|コーン茶|^のり$|お米|めんつゆ|ジュース|飲み物|おにぎり|マルエツ|ヤオコー|サミット|西友|イオン|ヨーカドー|ピーコック|オオゼキ|ベルク|ダイエー|ハナマサ|ミニストップ|惣菜|納豆|ヨーグルト|刺身|調味料|冷凍食品|カップ麺|ミネラルウォーター|ワイン|日本酒|飲料/i],
+  ["eat",     /マック|マクドナルド|モス|バーガー|ケンタッキー|チキン|CoCo壱|カレー|日高屋|大戸屋|松屋|すき家|吉野家|牛丼|うどん|そば|ラーメン|つけ麺|油そば|蒙古|味仙|麻辣|火鍋|中華|餃子|居酒屋|トリキ|磯丸|赤から|水炊き|焼肉|焼き鳥|焼鳥|寿司|スシロー|サイゼ|ガスト|五右衛門|パスタ|ピザ|ドミノ|とんかつ|ステーキ|オムライス|沖縄料理|ランチ|ディナー|朝食|ご飯|飲み会|ビストロ|食堂|レストラン|銀だこ|くず餅|ウーバーイーツ|menu|出前館|デリバリー|^ばん$|ふたご|春日亭|一風堂|ウェンディーズ|屋台|お昼|蟹|喫茶店ランチ|まるきん|みんみん|しんぱち|デニーズ|ジョナサン|バーミヤン|ココス|ロイヤルホスト|びっくりドンキー|ステーキのどん|いきなりステーキ|なか卯|てんや|はなまるうどん|丸亀製麺|リンガーハット|幸楽苑|天下一品|一蘭|くら寿司|はま寿司|かっぱ寿司|牛角|安楽亭|叙々苑|鳥貴族|白木屋|笑笑|和民|串カツ田中|バーガーキング|KFC|サブウェイ|フレッシュネス|ロッテリア|ケンタ|マクド|ピザーラ|ピザハット|フードコート|定食|丼|弁当|ほっともっと|ほか弁|やよい軒/i]
   ,["other",   /^サン$|^クローク$|^ロッカー$|チャージスポット|結婚式/]
 ];
 const autoCat = t => { t = String(t || ""); for(const [id, re] of CATRULES) if(re.test(t)) return id; return ""; };
@@ -670,7 +670,7 @@ function keyInput(expr, k){
   if(k === "C") return "";
   if(k === "⌫") return expr.slice(0, -1);
   if(isOp(k)){ if(!expr) return expr; if(last === ".") return expr.slice(0,-1) + k; return isOp(last) ? expr.slice(0,-1) + k : expr + k; }
-  if(expr.length >= 22) return expr;
+  if(expr.length >= 120) return expr;
   if(k === "."){ if(lastNum.includes(".")) return expr; return expr + (lastNum ? "." : "0."); }   // 小数点（税抜→税込の計算など用）
   if(lastNum.includes(".")){ if(lastNum.split(".")[1].length >= 4) return expr; return expr + k; }
   if(k === "00"){ if(!lastNum || lastNum === "0") return expr; return expr + "00"; }
@@ -1044,7 +1044,7 @@ function bindKeypad(sheet, st, onChange){
 function amountView(expr){
   const v = exprValue(expr);
   const showExpr = /[+−×÷.]/.test(expr) ? exprPretty(expr) + (isOp(expr.slice(-1)) ? "" : " =") : "";
-  return `<div class="expr">${esc(showExpr)}</div><div class="total ${v > 0 ? "" : "zero"}"><small>¥</small>${v > 0 ? comma(v) : "0"}</div>`;
+  return `<div class="expr"><span>${esc(showExpr)}</span></div><div class="total ${v > 0 ? "" : "zero"}"><small>¥</small>${v > 0 ? comma(v) : "0"}</div>`;
 }
 function suggestions(){
   const seen = new Map();
